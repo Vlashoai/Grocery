@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grocery List</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface2: #eaf1fb;
+      --border: #d6e2f0;
+      --text: #151c27;
+      --muted: #7a8fa8;
+      --accent: #1d5fa8;
+      --accent-light: #dbeafe;
+      --accent-mid: #4a90d9;
+      --danger: #c0392b;
+      --shadow: 0 2px 12px rgba(29,95,168,0.07);
+      --shadow-lg: 0 8px 32px rgba(29,95,168,0.13);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 80px;
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 38px; font-weight: 400;
+      letter-spacing: -0.02em; line-height: 1;
+    }
+    h1 span { font-style: italic; color: var(--accent); }
+
+    .container { max-width: 500px; margin: 0 auto; }
+
+    .header { margin-bottom: 28px; }
+    .header-sub { font-size: 13px; color: var(--muted); margin-top: 6px; letter-spacing: 0.02em; }
+
+    /* ── Add item inputs ── */
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .main-input {
+      flex: 1; padding: 13px 16px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 12px; font-family: 'DM Sans', sans-serif;
+      font-size: 15px; color: var(--text); outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      box-shadow: var(--shadow);
+    }
+    .main-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29,95,168,0.1); }
+    .main-input::placeholder { color: #b0c4d8; }
+
+    .add-btn {
+      padding: 13px 20px; background: var(--accent); color: #fff;
+      border: none; border-radius: 12px; font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      box-shadow: var(--shadow); white-space: nowrap;
+    }
+    .add-btn:hover { background: #164e8c; }
+    .add-btn:active { transform: scale(0.97); }
+
+    .store-row { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+    .store-label { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .store-input {
+      flex: 1; padding: 9px 12px; background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text);
+      outline: none; transition: border-color 0.15s;
+    }
+    .store-input:focus { border-color: var(--accent); }
+    .store-input::placeholder { color: #b0c4d8; }
+
+    /* ── Totals ── */
+    .totals-bar {
+      background: var(--accent); color: #fff;
+      border-radius: 14px; padding: 16px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; box-shadow: var(--shadow-lg);
+    }
+    .totals-bar .t-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; opacity: 0.72; }
+    .totals-bar .t-val { font-family: 'DM Serif Display', serif; font-size: 26px; letter-spacing: -0.02em; }
+    .totals-bar .t-sub { font-size: 11px; opacity: 0.6; margin-top: 2px; }
+    .totals-bar .t-right { text-align: right; }
+
+    /* ── Progress ── */
+    .progress-wrap { margin-bottom: 18px; }
+    .progress-track { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-mid));
+      border-radius: 2px; transition: width 0.4s ease;
+    }
+    .progress-label { font-size: 12px; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; }
+
+    /* ── Items ── */
+    .clear-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+    .text-btn {
+      background: none; border: none; font-family: 'DM Sans', sans-serif;
+      font-size: 12px; color: var(--muted); cursor: pointer; padding: 4px 6px;
+      text-decoration: underline; transition: color 0.15s;
+    }
+    .text-btn:hover { color: var(--danger); }
+
+    .items-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
+
+    .item {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+      animation: pop-in 0.2s ease; transition: border-color 0.15s;
+    }
+    .item:hover { border-color: #b8cfe8; }
+    .item.checked { opacity: 0.48; }
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .item-main { display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
+
+    .item-check {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--border); background: transparent;
+      cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .item-check.done { background: var(--accent); border-color: var(--accent); }
+    .item-check svg { display: none; }
+    .item-check.done svg { display: block; }
+
+    .item-name {
+      flex: 1; font-size: 15px; font-weight: 400;
+      cursor: pointer; user-select: none;
+    }
+    .item-name.crossed { text-decoration: line-through; color: var(--muted); }
+
+    .item-store-badge {
+      font-size: 11px; font-weight: 600; color: var(--accent-mid);
+      background: var(--accent-light); padding: 2px 7px;
+      border-radius: 5px; white-space: nowrap;
+    }
+
+    .item-price {
+      font-size: 13px; font-weight: 600; color: var(--accent);
+      background: var(--accent-light); padding: 3px 8px;
+      border-radius: 6px; white-space: nowrap;
+    }
+    .item-price.empty {
+      color: #b0c4d8; background: var(--surface2); font-weight: 400;
+      font-size: 12px; cursor: pointer; border: 1px dashed transparent;
+      transition: all 0.15s;
+    }
+    .item-price.empty:hover { border-color: var(--accent-mid); color: var(--accent); }
+
+    .del-btn {
+      background: none; border: none; cursor: pointer; color: #ccc;
+      font-size: 18px; line-height: 1; padding: 2px 4px; border-radius: 4px;
+      transition: color 0.15s;
+    }
+    .del-btn:hover { color: var(--danger); }
+
+    /* inline price entry — appears when item is checked and has no price */
+    .price-entry {
+      display: none; align-items: center; gap: 8px;
+      padding: 8px 14px 10px 46px;
+      background: var(--surface2); border-top: 1px solid var(--border);
+    }
+    .price-entry.visible { display: flex; }
+    .price-entry-label { font-size: 12px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .inline-price {
+      width: 86px; padding: 6px 10px; background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text);
+      outline: none; transition: border-color 0.15s;
+    }
+    .inline-price:focus { border-color: var(--accent); }
+    .inline-price::placeholder { color: #b0c4d8; }
+    .inline-store {
+      flex: 1; padding: 6px 10px; background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text);
+      outline: none; transition: border-color 0.15s;
+    }
+    .inline-store:focus { border-color: var(--accent); }
+    .inline-store::placeholder { color: #b0c4d8; }
+    .confirm-btn {
+      padding: 6px 12px; background: var(--accent); color: #fff;
+      border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s; white-space: nowrap;
+    }
+    .confirm-btn:hover { background: #164e8c; }
+
+    /* ── Section divider ── */
+    .section-title {
+      font-size: 11px; font-weight: 600; color: var(--muted);
+      letter-spacing: 0.1em; text-transform: uppercase;
+      margin: 24px 0 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── Saved lists ── */
+    .saved-lists { display: flex; flex-direction: column; gap: 8px; }
+    .saved-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .saved-card:hover { border-color: var(--accent-mid); box-shadow: var(--shadow); }
+    .saved-info { flex: 1; min-width: 0; }
+    .saved-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .saved-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .saved-stores { font-size: 11px; color: var(--accent-mid); margin-top: 3px; font-weight: 500; }
+    .saved-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      background: none; border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; color: var(--muted);
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); background: #fdecea; }
+
+    /* ── Save section ── */
+    .save-area { display: flex; gap: 8px; margin-top: 10px; }
+    .save-name-input {
+      flex: 1; padding: 11px 14px; background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px;
+      color: var(--text); outline: none; transition: border-color 0.15s;
+    }
+    .save-name-input:focus { border-color: var(--accent); }
+    .save-name-input::placeholder { color: #b0c4d8; }
+    .save-btn {
+      padding: 11px 18px; background: var(--surface2);
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+      color: var(--accent); cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .save-btn:hover { background: var(--accent-light); border-color: var(--accent); }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #151c27; color: #fff; padding: 11px 20px;
+      border-radius: 10px; font-size: 14px; font-weight: 500;
+      pointer-events: none; transition: transform 0.3s ease, opacity 0.3s ease;
+      opacity: 0; z-index: 999; white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .empty-state { text-align: center; padding: 36px 0; color: var(--muted); }
+    .empty-state .icon { font-size: 36px; margin-bottom: 10px; }
+    .empty-state p { font-size: 14px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>🛒 Grocery <span>List</span></h1>
+    <p class="header-sub">Add items · enter price when you pick them up · save lists to reuse</p>
+  </div>
+
+  <!-- Add item -->
+  <div class="input-row">
+    <input class="main-input" id="itemInput" placeholder="e.g. Bananas, Milk, Bread…" />
+    <button class="add-btn" onclick="addItem()">+ Add</button>
+  </div>
+  <div class="store-row">
+    <span class="store-label">🏪 Store:</span>
+    <input class="store-input" id="storeInput" placeholder="e.g. Costco, No Frills, Walmart…" />
+  </div>
+
+  <!-- Totals -->
+  <div class="totals-bar" id="totalsBar" style="display:none">
+    <div>
+      <div class="t-label">Estimated Total</div>
+      <div class="t-val" id="totalAll">$0.00</div>
+    </div>
+    <div class="t-right">
+      <div class="t-label">In Cart</div>
+      <div class="t-val" id="totalCart">$0.00</div>
+      <div class="t-sub" id="remainLabel"></div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressWrap" style="display:none">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label">
+      <span id="progressLeft"></span>
+      <span id="progressDone"></span>
+    </div>
+  </div>
+
+  <!-- Items -->
+  <div class="clear-row" id="clearRow" style="display:none">
+    <button class="text-btn" onclick="clearChecked()">Remove checked items</button>
+  </div>
+  <ul class="items-list" id="itemsList"></ul>
+
+  <!-- Save list -->
+  <div id="saveSection" style="display:none">
+    <div class="section-title">Save this list</div>
+    <div class="save-area">
+      <input class="save-name-input" id="listNameInput" placeholder='Name this list (e.g. "Weekly Shop")' />
+      <button class="save-btn" onclick="saveList()">💾 Save</button>
+    </div>
+  </div>
+
+  <!-- Saved lists -->
+  <div id="savedSection"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let items = JSON.parse(localStorage.getItem('grocery_items') || '[]');
+  let savedLists = JSON.parse(localStorage.getItem('grocery_saved') || '[]');
+
+  document.getElementById('itemInput').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+  document.getElementById('listNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveList(); });
+
+  function persist() { localStorage.setItem('grocery_items', JSON.stringify(items)); }
+
+  function addItem() {
+    const nameEl = document.getElementById('itemInput');
+    const storeEl = document.getElementById('storeInput');
+    const name = nameEl.value.trim();
+    if (!name) { nameEl.focus(); return; }
+    const store = storeEl.value.trim();
+    items.push({ id: Date.now(), name, store: store || null, price: null, checked: false });
+    nameEl.value = '';
+    nameEl.focus();
+    persist();
+    render();
+    toast('Added: ' + name);
+  }
+
+  function toggleCheck(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    item.checked = !item.checked;
+    persist();
+    render();
+    // auto-focus price input if just checked and no price yet
+    if (item.checked && item.price === null) {
+      setTimeout(() => {
+        const el = document.getElementById('price-' + id);
+        if (el) el.focus();
+      }, 60);
+    }
+  }
+
+  function confirmPrice(id) {
+    const priceEl = document.getElementById('price-' + id);
+    const storeEl = document.getElementById('store-' + id);
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    const val = priceEl ? parseFloat(priceEl.value) : NaN;
+    item.price = (!isNaN(val) && val >= 0) ? val : null;
+    const storeName = storeEl ? storeEl.value.trim() : '';
+    if (storeName) item.store = storeName;
+    persist();
+    render();
+    if (item.price !== null) {
+      toast('$' + item.price.toFixed(2) + (item.store ? ' @ ' + item.store : '') + ' saved');
+    }
+  }
+
+  function deleteItem(id) {
+    items = items.filter(i => i.id !== id);
+    persist();
+    render();
+  }
+
+  function clearChecked() {
+    items = items.filter(i => !i.checked);
+    persist();
+    render();
+    toast('Checked items removed');
+  }
+
+  function focusInlinePrice(id) {
+    const entry = document.getElementById('entry-' + id);
+    if (entry) {
+      entry.classList.add('visible');
+      const p = document.getElementById('price-' + id);
+      if (p) { setTimeout(() => p.focus(), 30); }
+    }
+  }
+
+  function saveList() {
+    if (items.length === 0) { toast('Add some items first!'); return; }
+    const nameEl = document.getElementById('listNameInput');
+    const name = nameEl.value.trim() || 'My List';
+    const stores = [...new Set(items.map(i => i.store).filter(Boolean))];
+    const saved = {
+      id: Date.now(),
+      name,
+      stores,
+      items: items.map(i => ({ name: i.name, store: i.store })), // don't save prices — reset each trip
+      savedAt: new Date().toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })
+    };
+    savedLists.unshift(saved);
+    localStorage.setItem('grocery_saved', JSON.stringify(savedLists));
+    nameEl.value = '';
+    renderSaved();
+    toast('List saved as "' + name + '"');
+  }
+
+  function loadList(id) {
+    const list = savedLists.find(l => l.id === id);
+    if (!list) return;
+    items = list.items.map(i => ({
+      id: Date.now() + Math.random(),
+      name: i.name,
+      store: i.store || null,
+      price: null,
+      checked: false
+    }));
+    if (list.stores && list.stores.length === 1) {
+      document.getElementById('storeInput').value = list.stores[0];
+    }
+    persist();
+    render();
+    toast('Loaded "' + list.name + '"');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteList(id) {
+    savedLists = savedLists.filter(l => l.id !== id);
+    localStorage.setItem('grocery_saved', JSON.stringify(savedLists));
+    renderSaved();
+    toast('List deleted');
+  }
+
+  function render() {
+    const ul = document.getElementById('itemsList');
+    ul.innerHTML = '';
+
+    if (items.length === 0) {
+      ul.innerHTML = `<div class="empty-state"><div class="icon">🧺</div><p>Your list is empty — add something above</p></div>`;
+      document.getElementById('totalsBar').style.display = 'none';
+      document.getElementById('progressWrap').style.display = 'none';
+      document.getElementById('saveSection').style.display = 'none';
+      document.getElementById('clearRow').style.display = 'none';
+      return;
+    }
+
+    items.forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'item' + (item.checked ? ' checked' : '');
+
+      const storeBadge = item.store
+        ? `<span class="item-store-badge">🏪 ${escHtml(item.store)}</span>` : '';
+
+      let priceBadge;
+      if (item.price !== null && !isNaN(item.price)) {
+        priceBadge = `<span class="item-price">$${parseFloat(item.price).toFixed(2)}</span>`;
+      } else {
+        priceBadge = `<span class="item-price empty" onclick="focusInlinePrice(${item.id})" title="Click to add price">+ price</span>`;
+      }
+
+      // Show inline entry panel if item is checked and has no price yet
+      const showEntry = item.checked && (item.price === null || isNaN(item.price));
+      const storeDefault = item.store || (document.getElementById('storeInput').value.trim());
+
+      li.innerHTML = `
+        <div class="item-main">
+          <div class="item-check ${item.checked ? 'done' : ''}" onclick="toggleCheck(${item.id})">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4L3.5 6.5L9 1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="item-name ${item.checked ? 'crossed' : ''}" onclick="toggleCheck(${item.id})">${escHtml(item.name)}</span>
+          ${storeBadge}
+          ${priceBadge}
+          <button class="del-btn" onclick="deleteItem(${item.id})">×</button>
+        </div>
+        <div class="price-entry ${showEntry ? 'visible' : ''}" id="entry-${item.id}">
+          <span class="price-entry-label">Price paid:</span>
+          <input class="inline-price" id="price-${item.id}" type="number" min="0" step="0.01" placeholder="$0.00"
+            onkeydown="if(event.key==='Enter') confirmPrice(${item.id})" />
+          <input class="inline-store" id="store-${item.id}" type="text" placeholder="Store"
+            value="${escHtml(storeDefault)}"
+            onkeydown="if(event.key==='Enter') confirmPrice(${item.id})" />
+          <button class="confirm-btn" onclick="confirmPrice(${item.id})">✓ Save</button>
+        </div>
+      `;
+      ul.appendChild(li);
+    });
+
+    // Totals — based only on items that have a price entered
+    const priced = items.filter(i => i.price !== null && !isNaN(parseFloat(i.price)));
+    const totalAll = priced.reduce((s, i) => s + parseFloat(i.price), 0);
+    const cartPriced = priced.filter(i => i.checked);
+    const totalCart = cartPriced.reduce((s, i) => s + parseFloat(i.price), 0);
+    const remaining = totalAll - totalCart;
+
+    if (priced.length > 0) {
+      document.getElementById('totalsBar').style.display = 'flex';
+      document.getElementById('totalAll').textContent = '$' + totalAll.toFixed(2);
+      document.getElementById('totalCart').textContent = '$' + totalCart.toFixed(2);
+      document.getElementById('remainLabel').textContent = remaining > 0.005
+        ? '$' + remaining.toFixed(2) + ' left' : '✓ All logged';
+    } else {
+      document.getElementById('totalsBar').style.display = 'none';
+    }
+
+    // Progress
+    const checked = items.filter(i => i.checked).length;
+    const total = items.length;
+    document.getElementById('progressWrap').style.display = 'block';
+    document.getElementById('progressFill').style.width = total ? (checked / total * 100) + '%' : '0%';
+    document.getElementById('progressLeft').textContent = (total - checked) + ' left to get';
+    document.getElementById('progressDone').textContent = checked + ' of ' + total + ' picked up';
+
+    document.getElementById('saveSection').style.display = 'block';
+    document.getElementById('clearRow').style.display = checked > 0 ? 'flex' : 'none';
+  }
+
+  function renderSaved() {
+    const sec = document.getElementById('savedSection');
+    if (savedLists.length === 0) { sec.innerHTML = ''; return; }
+    let html = `<div class="section-title">Saved Lists</div><div class="saved-lists">`;
+    savedLists.forEach(list => {
+      const count = list.items.length;
+      const storesStr = list.stores && list.stores.length > 0
+        ? '🏪 ' + list.stores.join(' · ') : '';
+      html += `
+        <div class="saved-card">
+          <div class="saved-info">
+            <div class="saved-name">${escHtml(list.name)}</div>
+            <div class="saved-meta">${count} item${count !== 1 ? 's' : ''} · ${list.savedAt}</div>
+            ${storesStr ? `<div class="saved-stores">${escHtml(storesStr)}</div>` : ''}
+          </div>
+          <div class="saved-actions">
+            <button class="icon-btn" onclick="loadList(${list.id})">↑ Load</button>
+            <button class="icon-btn danger" onclick="deleteList(${list.id})">✕</button>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+    sec.innerHTML = html;
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function escHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  render();
+  renderSaved();
+</script>
+</body>
+</html>
